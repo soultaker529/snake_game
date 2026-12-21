@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Mobile Controller</title>
+
+    <style>
+        body {
+            background: #111827;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        h1 {
+            color: #4ade80;
+        }
+
+        .joystick {
+            display: grid;
+            grid-template-columns: 70px 70px 70px;
+            grid-template-rows: 70px 70px 70px;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 35px;
+        }
+
+        button {
+            background: #22c55e;
+            color: #111827;
+            border: none;
+            border-radius: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            touch-action: manipulation;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #15803d;
+            transition: background 0.1s, transform 0.1s;
+        }
+
+        button:active {
+            background: #86efac;
+            transform: scale(0.94);
+            box-shadow: none;
+        }
+
+        .up {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .left {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        .right {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        .down {
+            grid-column: 2;
+            grid-row: 3;
+        }
+
+        #status {
+            margin-top: 30px;
+            color: #facc15;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🐍 Snake Controller</h1>
+    <p>Use the buttons to control your Snake game.</p>
+
+    <div class="joystick">
+        <button class="up" onclick="sendDirection('UP')">↑</button>
+        <button class="left" onclick="sendDirection('LEFT')">←</button>
+        <button class="right" onclick="sendDirection('RIGHT')">→</button>
+        <button class="down" onclick="sendDirection('DOWN')">↓</button>
+    </div>
+
+    <p id="status">Connecting...</p>
+
+    <script>
+        const socket = new WebSocket(`ws://${location.host}`);
+        const statusText = document.getElementById("status");
+
+        socket.onopen = () => {
+            statusText.textContent = "Connected! Ready to play.";
+            statusText.style.color = "#4ade80";
+        };
+
+        socket.onclose = () => {
+            statusText.textContent = "Disconnected. Refresh the page.";
+            statusText.style.color = "#f87171";
+        };
+
+        function sendDirection(direction) {
+            // Short vibration on supported phones
+            if ("vibrate" in navigator) {
+                navigator.vibrate(35);
+            }
+
+            if (socket.readyState === WebSocket.OPEN) {
+                socket.send(direction);
+            }
+        }
+    </script>
+
+</body>
+</html>

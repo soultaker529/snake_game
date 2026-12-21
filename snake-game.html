@@ -683,6 +683,23 @@
       resizeCanvas();
       window.focus();
     };
+
+// Connect Snake game to the mobile controller
+const controllerSocket = new WebSocket(
+    `ws://${location.host}`
+);
+
+controllerSocket.onmessage = (event) => {
+    const direction = String(event.data).toUpperCase();
+
+    console.log("Snake received:", direction);
+    console.log("Current game state:", gameState);
+
+    if (["UP", "DOWN", "LEFT", "RIGHT"].includes(direction)) {
+        setDirection(direction);
+    }
+};
+
   </script>
 </body>
 </html>
